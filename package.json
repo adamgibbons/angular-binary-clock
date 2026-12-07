@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "browser-sync start --server --port 8888 --files \"index.html,stylesheets/**/*,scripts/**/*\" --no-notify",
     "build": "node build.js",
+    "deploy": "npm run build && aws s3 sync dist/ s3://binary-clock-adamgibbons-com --delete --profile adamgibbons-dot-com --region us-east-1 && aws cloudfront create-invalidation --distribution-id E2XQFL4FRT69K3 --paths \"/*\" --profile adamgibbons-dot-com --region us-east-1 --no-cli-pager --query \"Invalidation.[Id,Status]\" --output text",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

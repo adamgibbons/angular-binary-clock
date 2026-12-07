@@ -31,6 +31,21 @@ The source `index.html` keeps the in-browser LESS setup for development. `build.
 
 Development compiles LESS with less.js 1.7.5 in the browser, but the build uses less 4.x, so keep `styles.less` to features both versions handle the same way.
 
+## Deployment
+
+The site is live at https://binary-clock.adamgibbons.com. `npm run deploy` builds the site, syncs `dist/` to the S3 bucket `binary-clock-adamgibbons-com`, and invalidates CloudFront distribution `E2XQFL4FRT69K3`. It runs as the `adamgibbons-dot-com` AWS profile, which is IAM user `adamgibbons-dot-com-deployer`. The owner's other sites share that user.
+
+The AWS resources are the CloudFormation stack `binary-clock` in us-east-1, defined in `infra/site.yml`:
+- a private bucket that only this distribution can read, via Origin Access Control
+- an ACM certificate
+- the CloudFront distribution
+- Route 53 alias records in the `adamgibbons.com` zone
+- a managed policy, `binary-clock-deploy-policy`, attached to the deploy user
+
+The deploy user can only sync this bucket and invalidate this distribution, so stack changes need the `adamgibbons-admin` profile. The bucket name and distribution ID are hard-coded in the `deploy` script in `package.json`; update them if the stack is recreated.
+
+The bucket doesn't use S3 website hosting, so only `/` maps to `index.html`, and missing paths return 403 rather than 404.
+
 ## Architecture
 
 The app has three source files, and the logic is split between them in a way that isn't obvious from any one of them:

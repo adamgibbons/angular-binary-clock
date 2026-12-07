@@ -1,0 +1,162 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Static site on a private S3 bucket behind CloudFront, served at a custom
+  domain, with a deploy policy attached to an existing IAM user.
+
+# Deploy in us-east-1: CloudFront only accepts ACM certificates from there.
+#
+#   aws cloudformation deploy --profile adamgibbons-admin --region us-east-1 \
+#     --stack-name binary-clock --template-file infra/site.yml \
+#     --capabilities CAPABILITY_NAMED_IAM
+#
+# To delete the stack, empty the bucket first; CloudFormation won't delete a
+# non-empty bucket.
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: binary-clock.adamgibbons.com
+    Description: Hostname the site is served at.
+  HostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+    Default: Z07143362T4LEKPMUNX9N
+    Description: Route 53 zone that DomainName belongs to (adamgibbons.com).
+  DeployUserName:
+    Type: String
+    Default: adamgibbons-dot-com-deployer
+    Description: Existing IAM user that gets permission to deploy this site.
+
+Resources:
+  # Bucket name is the domain with dots replaced by dashes, e.g.
+  # binary-clock-adamgibbons-com. Dots in bucket names break HTTPS to S3.
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Join ['-', !Split ['.', !Ref DomainName]]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # Validated automatically: CloudFormation adds the DNS validation record
+  # to the hosted zone and waits for the certificate to be issued.
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: !Ref DomainName
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: !Ref DomainName
+          HostedZoneId: !Ref HostedZoneId
+
+  OriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-oac'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Ref DomainName
+        Aliases:
+          - !Ref DomainName
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100 # edge locations in North America and Europe only
+        Origins:
+          - Id: s3
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: '' # empty because access is via the OAC above
+        DefaultCacheBehavior:
+          TargetOriginId: s3
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+          Compress: true
+        ViewerCertificate:
+          AcmCertificateArn: !Ref Certificate
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+
+  # Only this distribution can read the bucket.
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${SiteBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+  DnsRecords:
+    Type: AWS::Route53::RecordSetGroup
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      RecordSets:
+        - Name: !Ref DomainName
+          Type: A
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2 # fixed zone ID for all CloudFront aliases
+        - Name: !Ref DomainName
+          Type: AAAA
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+
+  # Lets the shared deploy user sync this bucket and invalidate this
+  # distribution, and nothing else. Removed when the stack is deleted.
+  DeployPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: !Sub '${AWS::StackName}-deploy-policy'
+      Description: !Sub 'Deploy ${DomainName}: sync its S3 bucket and invalidate its CloudFront distribution.'
+      Users:
+        - !Ref DeployUserName
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: SiteBucket
+            Effect: Allow
+            Action: s3:ListBucket
+            Resource: !GetAtt SiteBucket.Arn
+          - Sid: SiteObjects
+            Effect: Allow
+            Action:
+              - s3:GetObject
+              - s3:PutObject
+              - s3:DeleteObject
+            Resource: !Sub '${SiteBucket.Arn}/*'
+          - Sid: SiteDistribution
+            Effect: Allow
+            Action:
+              - cloudfront:CreateInvalidation
+              - cloudfront:GetInvalidation
+            Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+Outputs:
+  SiteUrl:
+    Value: !Sub 'https://${DomainName}'
+  BucketName:
+    Value: !Ref SiteBucket
+  DistributionId:
+    Value: !Ref Distribution
+  DistributionDomainName:
+    Value: !GetAtt Distribution.DomainName
