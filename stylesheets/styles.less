@@ -1,6 +1,6 @@
 body {
   margin: auto;
-  padding: 1em 0 0;
+  padding: 0;
   height: 100%;
 }
 
@@ -52,34 +52,45 @@ body .row {
   width: 16.66%;
 }
 
-.menu-bar {
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  background-color: transparent;
-  height: 1em;
-  .menu {
-    position: fixed;
-    background-color: transparent;
+// The masthead and footer are sized in em, so they scale with body's
+// breakpoint font-size along with the clock. The page has no viewport meta
+// tag, so phones lay it out 980px wide.
+.masthead,
+.footer {
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .75em 1em;
+  font-size: .4em;
+  .title {
     margin: 0;
+    font-size: 1.25em;
+    font-weight: 600;
+  }
+  .config {
+    position: relative;
+  }
+  .menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 1;
+    margin: .5em 0 0;
     padding: 0;
-    width: 15%;
-    float: left;
-    bottom: 1em;
     button {
-      font-size: .4em;
-      padding: 1em 1.33em;
+      display: block;
+      width: 100%;
+      min-width: 10em;
+      padding: .6em .8em;
+      font: inherit;
       text-align: left;
       background-color: white;
       opacity: .6;
       border: none;
-      width: 100%;
-      min-width: 8em;
-      display: block;
-      float: left;
-      clear: left;
       cursor: pointer;
       &.active {
         background-color: #bbb;
@@ -89,15 +100,36 @@ body .row {
   }
 }
 
-#palette {
-  width: .66em;
-  padding: .2em;
+.config-toggle {
+  display: block;
+  font-size: inherit; // buttons don't inherit font-size by default
+  width: 1.75em;
+  height: 1.75em;
+  padding: 0;
+  border: none;
+  background: none;
   cursor: pointer;
-  img {
+  svg {
+    display: block;
     width: 100%;
+    height: 100%;
   }
   &:hover {
     opacity: .6;
+  }
+}
+
+// Fixed to the bottom of the window.
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: .75em 1em;
+  font-size: .35em;
+  text-align: center;
+  a {
+    color: inherit;
   }
 }
 
@@ -122,79 +154,32 @@ body .row {
 //     border: none;
 // }
 
-.sunset {
-  background-color: #AF3422;
+// Each color scheme sets the page background and the circle colors. The
+// title, config icon and footer use the active circle color. The menu gets a
+// solid background so the clock doesn't show through its translucent buttons.
+.color-scheme(@background, @circle, @active) {
+  background-color: @background;
   .circle {
-    background-color: #D38E1E;
+    background-color: @circle;
     &.active {
-      background-color: #FFCD31;
+      background-color: @active;
     }
+  }
+  .masthead .title,
+  .config-toggle,
+  .footer {
+    color: @active;
+  }
+  .masthead .menu {
+    background-color: @background;
   }
   button {color:inherit;}
 }
 
-.jejeune {
-  background-color: #289976;
-  .circle {
-    background-color: #67CC8E;
-    &.active {
-      background-color: #B1FF91;
-    }
-  }
-  button {color:inherit;}
-}
-
-.charcoal {
-  background-color: #333;
-  .circle {
-    background-color: #444;
-    &.active {
-      background-color: #bbb;
-    }
-  }
-  button {color:inherit;}
-}
-
-.blue {
-  background-color: #2585C3;
-  .circle {
-    background-color: #53A8D8;
-    &.active {
-      background-color: #7EBCE4;
-    }
-  }
-  button {color:inherit;}
-}
-
-.peppermint {
-  background-color: #D60039;
-  .circle {
-    background-color: #EC5E78;
-    &.active {
-      background-color: #F49EB6;
-    }
-  }
-  button {color:inherit;}
-}
-
-.phaedra {
-  background-color: #B1EB8A;
-  .circle {
-    background-color: #FFFF86;
-    &.active {
-      background-color: #FF4823;
-    }
-  }
-  button {color:inherit;}
-}
-
-.firenze {
-  background-color: #367952;
-  .circle {
-    background-color: #FFF090;
-    &.active {
-      background-color: #FFA220;
-    }
-  }
-  button {color:inherit;}
-}
+.sunset     { .color-scheme(#AF3422, #D38E1E, #FFCD31); }
+.jejeune    { .color-scheme(#289976, #67CC8E, #B1FF91); }
+.charcoal   { .color-scheme(#333,    #444,    #bbb); }
+.blue       { .color-scheme(#2585C3, #53A8D8, #7EBCE4); }
+.peppermint { .color-scheme(#D60039, #EC5E78, #F49EB6); }
+.phaedra    { .color-scheme(#B1EB8A, #FFFF86, #FF4823); }
+.firenze    { .color-scheme(#367952, #FFF090, #FFA220); }

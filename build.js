@@ -36,7 +36,6 @@ async function build() {
   fs.writeFileSync(out('stylesheets/styles.css'), css);
 
   copy('scripts');
-  copy('images');
   copy(ANGULAR);
   copy(`${ANGULAR}.map`);
 

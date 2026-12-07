@@ -3,7 +3,7 @@ Binary Clock in Angular.js
 
 A simple binary clock for a web browser, written in Angular.js. Multiple color schemes and basic style overrides in a clean interface.
 
-Demo at [http://agibbons.com/](http://agibbons.com/angular-binary-clock).
+Demo at [https://binary-clock.adamgibbons.com](https://binary-clock.adamgibbons.com).
 
 ## Commands
 
@@ -66,3 +66,11 @@ Delete the stack. Empty the bucket first, because CloudFormation won't delete a 
   aws cloudformation delete-stack --profile adamgibbons-admin --region us-east-1 \
     --stack-name binary-clock
 ```
+
+## TODO
+
+- [ ] Config menu: layout, color scheme, show numbers
+- [ ] Full screen mode
+- [x] Masthead
+  - [x] Title on top left
+  - [x] Config menu on right
