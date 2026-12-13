@@ -1,5 +1,14 @@
 angular.module('binaryClockApp', [])
 
+// Pads a number to two digits ("7" -> "07"). Blank until the first tick sets
+// the time fields.
+.filter('twoDigits', function() {
+  return function(n) {
+    if (n === undefined) return '';
+    return (n < 10 ? '0' : '') + n;
+  };
+})
+
 .controller('ClockCtrl', function($scope, $interval) {
   $scope.showColorMenu = false;
   $scope.colorScheme = 'firenze';

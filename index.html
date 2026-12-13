@@ -35,61 +35,32 @@
     </div>
   </header>
   <!-- <p>{{time}}</p> -->
-  <div class="row hours">
-    <div class="block hour">
+  <div class="clock">
+    <div class="column hours">
       <div class="circle" ng-class="{active: hours % 32 >= 16 && hours % 32 <= 31}"></div>
-    </div>
-    <div class="block hour">
       <div class="circle" ng-class="{active: hours % 16 >= 8 && hours % 16 <= 15}"></div>
-    </div>
-    <div class="block hour">
       <div class="circle" ng-class="{active: hours % 8 >= 4 && hours % 8 <= 7}"></div>
-    </div>
-    <div class="block hour">
       <div class="circle" ng-class="{active: hours % 4 == 2 || hours % 4 == 3}"></div>
-    </div>
-    <div class="block hour">
       <div class="circle" ng-class="{active: hours % 2 != 0}"></div>
+      <div class="decimal" ng-bind="hours | twoDigits"></div>
     </div>
-  </div>
-  <div class="row minutes">
-    <div class="block minute">
+    <div class="column minutes">
       <div class="circle" ng-class="{active: minutes % 64 >= 32 && minutes % 64 <= 63}"></div>
-    </div>
-    <div class="block minute">
       <div class="circle" ng-class="{active: minutes % 32 >= 16 && minutes % 32 <= 31}"></div>
-    </div>
-    <div class="block minute">
       <div class="circle" ng-class="{active: minutes % 16 >= 8 && minutes % 16 <= 15}"></div>
-    </div>
-    <div class="block minute">
       <div class="circle" ng-class="{active: minutes % 8 >= 4 && minutes % 8 <= 7}"></div>
-    </div>
-    <div class="block minute">
       <div class="circle" ng-class="{active: minutes % 4 == 2 || minutes % 4 == 3}"></div>
-    </div>
-    <div class="block minute">
       <div class="circle" ng-class="{active: minutes % 2 != 0}"></div>
+      <div class="decimal" ng-bind="minutes | twoDigits"></div>
     </div>
-  </div>
-  <div class="row seconds">
-    <div class="block second">
+    <div class="column seconds">
       <div class="circle" ng-class="{active: seconds % 64 >= 32 && seconds % 64 <= 63}"></div>
-    </div>
-    <div class="block second">
       <div class="circle" ng-class="{active: seconds % 32 >= 16 && seconds % 32 <= 31}"></div>
-    </div>
-    <div class="block second">
       <div class="circle" ng-class="{active: seconds % 16 >= 8 && seconds % 16 <= 15}"></div>
-    </div>
-    <div class="block second">
       <div class="circle" ng-class="{active: seconds % 8 >= 4 && seconds % 8 <= 7}"></div>
-    </div>
-    <div class="block second">
       <div class="circle" ng-class="{active: seconds % 4 == 2 || seconds % 4 == 3}"></div>
-    </div>
-    <div class="block second">
       <div class="circle" ng-class="{active: seconds % 2 != 0}"></div>
+      <div class="decimal" ng-bind="seconds | twoDigits"></div>
     </div>
   </div>
 
