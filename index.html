@@ -2,38 +2,60 @@
 <head>
   <title>Binary Clock</title>
   <script src="./components/angular/angular.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@100..900&family=Cutive+Mono&display=swap" rel="stylesheet">
   <link type="text/css" href="stylesheets/styles.less" rel="stylesheet/less" />
   <script src="components/less/dist/less-1.7.5.min.js"></script>
 </head>
-<body ng-controller="ClockCtrl" ng-class="colorScheme">
+<body ng-controller="ClockCtrl" ng-class="colorScheme" ng-keydown="closeMenuOnEscape($event)">
   <header class="masthead">
-    <h1 class="title">Binary Clock</h1>
-    <div class="config">
-      <button class="config-toggle" ng-click="showColorMenu = !showColorMenu" aria-label="Settings">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="4"/>
-          <circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="3.5"
-                  stroke-dasharray="3.24 3.24" transform="rotate(-11.25 12 12)"/>
+    <h1 class="title">binary clock</h1>
+    <button class="config-toggle" ng-click="showMenu = true" aria-label="Settings"
+            ng-attr-aria-expanded="{{showMenu}}">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+           stroke-width="1" stroke-linejoin="round" fill-rule="evenodd">
+        <!-- Gear outline, then the center ring as a second subpath, so filling
+             it on hover leaves the ring as a hole. -->
+        <path d="M10.00 4.77L10.40 1.88A10.25 10.25 0 0 1 13.60 1.88L14.00 4.77A7.5 7.5 0 0 1 17.26 6.65L19.97 5.55A10.25 10.25 0 0 1 21.57 8.32L19.26 10.12A7.5 7.5 0 0 1 19.26 13.88L21.57 15.68A10.25 10.25 0 0 1 19.97 18.45L17.26 17.35A7.5 7.5 0 0 1 14.00 19.23L13.60 22.12A10.25 10.25 0 0 1 10.40 22.12L10.00 19.23A7.5 7.5 0 0 1 6.74 17.35L4.03 18.45A10.25 10.25 0 0 1 2.43 15.68L4.74 13.88A7.5 7.5 0 0 1 4.74 10.12L2.43 8.32A10.25 10.25 0 0 1 4.03 5.55L6.74 6.65A7.5 7.5 0 0 1 10.00 4.77ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12Z"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="sheet-backdrop" ng-class="{open: showMenu}" ng-click="showMenu = false"></div>
+  <aside class="sheet" ng-class="{open: showMenu}" aria-label="Settings">
+    <div class="sheet-header">
+      <h2 class="sheet-title">Settings</h2>
+      <button class="sheet-close" ng-click="showMenu = false" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+             stroke-width="1" stroke-linecap="round">
+          <path d="M6 6L18 18M18 6L6 18"/>
         </svg>
       </button>
-      <menu class="menu color-menu" ng-show="showColorMenu">
-        <button ng-click="setColorScheme('charcoal')"
-                ng-class="{active: colorScheme === 'charcoal'}">Charcoal</button>
-        <button ng-click="setColorScheme('jejeune')"
-                ng-class="{active: colorScheme === 'jejeune'}">Jejeune</button>
-        <button ng-click="setColorScheme('sunset')"
-                ng-class="{active: colorScheme === 'sunset'}">Sunset</button>
-        <button ng-click="setColorScheme('blue')"
-                ng-class="{active: colorScheme === 'blue'}">Blue</button>
-        <button ng-click="setColorScheme('peppermint')"
-                ng-class="{active: colorScheme === 'peppermint'}">Peppermint</button>
-        <button ng-click="setColorScheme('phaedra')"
-                ng-class="{active: colorScheme === 'phaedra'}">Phaedra</button>
-        <button ng-click="setColorScheme('firenze')"
-                ng-class="{active: colorScheme === 'firenze'}">Firenze</button>
-      </menu>
     </div>
-  </header>
+    <section class="sheet-section">
+      <h3 class="sheet-heading">Color scheme</h3>
+      <button ng-click="setColorScheme('charcoal')"
+              ng-class="{active: colorScheme === 'charcoal'}">Charcoal</button>
+      <button ng-click="setColorScheme('jejeune')"
+              ng-class="{active: colorScheme === 'jejeune'}">Jejeune</button>
+      <button ng-click="setColorScheme('sunset')"
+              ng-class="{active: colorScheme === 'sunset'}">Sunset</button>
+      <button ng-click="setColorScheme('blue')"
+              ng-class="{active: colorScheme === 'blue'}">Blue</button>
+      <button ng-click="setColorScheme('peppermint')"
+              ng-class="{active: colorScheme === 'peppermint'}">Peppermint</button>
+      <button ng-click="setColorScheme('phaedra')"
+              ng-class="{active: colorScheme === 'phaedra'}">Phaedra</button>
+      <button ng-click="setColorScheme('firenze')"
+              ng-class="{active: colorScheme === 'firenze'}">Firenze</button>
+    </section>
+    <section class="sheet-section">
+      <h3 class="sheet-heading">Decimals</h3>
+      <button ng-click="showDecimals = true" ng-class="{active: showDecimals}">Show</button>
+      <button ng-click="showDecimals = false" ng-class="{active: !showDecimals}">Hide</button>
+    </section>
+  </aside>
   <!-- <p>{{time}}</p> -->
   <div class="clock">
     <div class="column hours">
@@ -42,7 +64,7 @@
       <div class="circle" ng-class="{active: hours % 8 >= 4 && hours % 8 <= 7}"></div>
       <div class="circle" ng-class="{active: hours % 4 == 2 || hours % 4 == 3}"></div>
       <div class="circle" ng-class="{active: hours % 2 != 0}"></div>
-      <div class="decimal" ng-bind="hours | twoDigits"></div>
+      <div class="decimal" ng-show="showDecimals" ng-bind="hours | twoDigits"></div>
     </div>
     <div class="column minutes">
       <div class="circle" ng-class="{active: minutes % 64 >= 32 && minutes % 64 <= 63}"></div>
@@ -51,7 +73,7 @@
       <div class="circle" ng-class="{active: minutes % 8 >= 4 && minutes % 8 <= 7}"></div>
       <div class="circle" ng-class="{active: minutes % 4 == 2 || minutes % 4 == 3}"></div>
       <div class="circle" ng-class="{active: minutes % 2 != 0}"></div>
-      <div class="decimal" ng-bind="minutes | twoDigits"></div>
+      <div class="decimal" ng-show="showDecimals" ng-bind="minutes | twoDigits"></div>
     </div>
     <div class="column seconds">
       <div class="circle" ng-class="{active: seconds % 64 >= 32 && seconds % 64 <= 63}"></div>
@@ -60,13 +82,12 @@
       <div class="circle" ng-class="{active: seconds % 8 >= 4 && seconds % 8 <= 7}"></div>
       <div class="circle" ng-class="{active: seconds % 4 == 2 || seconds % 4 == 3}"></div>
       <div class="circle" ng-class="{active: seconds % 2 != 0}"></div>
-      <div class="decimal" ng-bind="seconds | twoDigits"></div>
+      <div class="decimal" ng-show="showDecimals" ng-bind="seconds | twoDigits"></div>
     </div>
   </div>
 
   <footer class="footer">
-    Created by <a href="https://adamgibbons.com">Adam Gibbons</a>.
-    Code on <a href="https://github.com/adamgibbons/angular-binary-clock">GitHub</a>.
+    Created by <a href="https://adamgibbons.com">Adam Gibbons</a>
   </footer>
   <script src="./scripts/binaryClockApp.js"></script>
 </body>

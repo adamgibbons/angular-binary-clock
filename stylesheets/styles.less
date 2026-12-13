@@ -6,7 +6,7 @@ body {
 
 @media (max-width: 999px) {
   body {
-    font-size: 70px;
+    font-size: 40px;
   }
 }
 
@@ -45,18 +45,39 @@ body {
 // The column's value in decimal, under its least significant bit.
 .decimal {
   margin-top: .25em;
-  font-family: system-ui, -apple-system, sans-serif;
   font-size: .6em;
   font-variant-numeric: tabular-nums;
   text-align: center;
+  font-weight: 200;
 }
 
 // The masthead and footer are sized in em, so they scale with body's
 // breakpoint font-size along with the clock. The page has no viewport meta
 // tag, so phones lay it out 980px wide.
+// Bitcount Grid Double, a variable Google Font loaded by a <link> in
+// index.html. The variation settings are the ones Google Fonts' embed code
+// gives; adjust the axes here.
 .masthead,
+.sheet,
+.decimal {
+  font-family: "Bitcount Grid Double", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  font-size: 1.2em;
+  font-variation-settings:
+    "slnt" 0,
+    "CRSV" 0.5,
+    "ELSH" 0,
+    "ELXP" 0;
+}
+
+// Cutive Mono, a Google Font loaded by the same <link>, for the footer and the
+// settings sheet's sections (headings and options). The sheet's "Settings"
+// title stays in Bitcount Grid Double. Cutive Mono has only a 400 weight, so
+// other weights either do nothing (lighter) or get a synthesized bold.
+.sheet-section,
 .footer {
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: "Cutive Mono", monospace;
+  font-variation-settings: normal;
 }
 
 .masthead {
@@ -67,41 +88,102 @@ body {
   font-size: .4em;
   .title {
     margin: 0;
-    font-size: 1.25em;
-    font-weight: 600;
-  }
-  .config {
-    position: relative;
-  }
-  .menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    z-index: 1;
-    margin: .5em 0 0;
-    padding: 0;
-    button {
-      display: block;
-      width: 100%;
-      min-width: 10em;
-      padding: .6em .8em;
-      font: inherit;
-      text-align: left;
-      background-color: white;
-      opacity: .6;
-      border: none;
-      cursor: pointer;
-      &.active {
-        background-color: #bbb;
-        color: black;
-      }
-    }
+    font-size: 3em;
+    font-weight: 200;
   }
 }
 
-.config-toggle {
+// The settings sheet slides in from the right edge over a dimmed backdrop.
+// When closed, both stay in the page but hidden; visibility switches off
+// only after the slide finishes, and keeps the closed sheet's buttons out
+// of the tab order.
+@sheet-speed: .25s;
+
+.sheet-backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  background-color: rgba(0, 0, 0, .35);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity @sheet-speed ease, visibility 0s @sheet-speed;
+  &.open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity @sheet-speed ease;
+  }
+}
+
+.sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 11;
+  box-sizing: border-box;
+  width: 16em;
+  max-width: 100%;
+  padding: 1em;
+  overflow-y: auto;
+  font-size: .4em; // same scale as the masthead
+  box-shadow: -.25em 0 1.5em rgba(0, 0, 0, .25);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform @sheet-speed ease, visibility 0s @sheet-speed;
+  &.open {
+    transform: none;
+    visibility: visible;
+    transition: transform @sheet-speed ease;
+  }
+}
+
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1em;
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 1.5em;
+  font-weight: 200;
+}
+
+.sheet-section + .sheet-section {
+  margin-top: 1.5em;
+}
+
+.sheet-heading {
+  margin: 0;
+  padding: 0 0 .5em;
+  font-size: .8em;
+  font-weight: normal; // Cutive Mono has no bold; avoid a synthesized one
+}
+
+.sheet-section button {
   display: block;
-  font-size: inherit; // buttons don't inherit font-size by default
+  width: 100%;
+  padding: .6em .8em;
+  font: inherit;
+  text-align: left;
+  background-color: white;
+  opacity: .6;
+  border: none;
+  cursor: pointer;
+  &.active {
+    background-color: #bbb;
+    color: black;
+  }
+}
+
+// Icon-only buttons: the settings gear and the sheet's close button.
+.config-toggle,
+.sheet-close {
+  display: block;
   width: 1.75em;
   height: 1.75em;
   padding: 0;
@@ -113,6 +195,23 @@ body {
     width: 100%;
     height: 100%;
   }
+}
+
+// Buttons don't inherit font-size by default.
+.config-toggle {
+  font-size: 1.5em;
+  // align-items centers the gear on the title's line box, which sits lower
+  // than the letters themselves, so nudge it up to line up with the text.
+  position: relative;
+  top: -.15em;
+  // The gear fills on hover (its center ring is a hole in the path).
+  &:hover path {
+    fill: currentColor;
+  }
+}
+
+.sheet-close {
+  font-size: 1.2em;
   &:hover {
     opacity: .6;
   }
@@ -125,8 +224,9 @@ body {
   left: 0;
   right: 0;
   padding: .75em 1em;
-  font-size: .35em;
+  font-size: 1em;
   text-align: center;
+  font-weight: 200;
   a {
     color: inherit;
   }
@@ -154,8 +254,9 @@ body {
 // }
 
 // Each color scheme sets the page background and the circle colors. The
-// title, config icon and footer use the active circle color. The menu gets a
-// solid background so the clock doesn't show through its translucent buttons.
+// title, icons, decimals, settings text and footer use the active circle
+// color. The settings sheet gets the page background, so the clock doesn't
+// show through its translucent buttons.
 .color-scheme(@background, @circle, @active) {
   background-color: @background;
   .circle {
@@ -166,11 +267,14 @@ body {
   }
   .masthead .title,
   .config-toggle,
+  .sheet-title,
+  .sheet-heading,
+  .sheet-close,
   .decimal,
   .footer {
     color: @active;
   }
-  .masthead .menu {
+  .sheet {
     background-color: @background;
   }
   button {color:inherit;}

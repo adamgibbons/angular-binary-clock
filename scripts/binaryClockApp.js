@@ -10,12 +10,18 @@ angular.module('binaryClockApp', [])
 })
 
 .controller('ClockCtrl', function($scope, $interval) {
-  $scope.showColorMenu = false;
+  $scope.showMenu = false;
   $scope.colorScheme = 'firenze';
+  $scope.showDecimals = true;
 
   $scope.setColorScheme = function(scheme) {
     $scope.colorScheme = scheme;
   }
+
+  // Bound with ng-keydown on <body>, so Escape closes the settings sheet.
+  $scope.closeMenuOnEscape = function(event) {
+    if (event.keyCode === 27) $scope.showMenu = false;
+  };
 
   $interval(function(){
     var time = new Date();
