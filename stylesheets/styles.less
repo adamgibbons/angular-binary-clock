@@ -1,12 +1,18 @@
+// The page is a full-height column: masthead, clock, footer. The clock's auto
+// margins share the free space, so it sits vertically centered between the
+// masthead and the footer, and the footer stays at the bottom of the window.
+// If the window is too short for all three, the page scrolls.
 body {
-  margin: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
   padding: 0;
-  height: 100%;
 }
 
 @media (max-width: 999px) {
   body {
-    font-size: 40px;
+    font-size: 60px;
   }
 }
 
@@ -24,7 +30,8 @@ body {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  margin: 1em 0;
+  margin: auto 0; // vertical centering; see body
+  padding: 1em 0; // minimum gap from the masthead and footer
 }
 
 .column {
@@ -217,14 +224,10 @@ body {
   }
 }
 
-// Fixed to the bottom of the window.
+// The last item in body's column, so it sits at the bottom of the window.
 .footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
   padding: .75em 1em;
-  font-size: 1em;
+  font-size: .5em;
   text-align: center;
   font-weight: 200;
   a {
